@@ -197,10 +197,11 @@ def format_duration(minutes):
     return f"{h}h {m}m"
 
 
-def format_flight(flight, currency, index=None):
+def format_flight(flight, currency, index=None, show_price=True):
     cur = getattr(flight, "currency", None) or currency
     prefix = f"Option {index}: " if index else ""
-    lines = [f"{prefix}{fmt_price(flight.price, cur)} | {format_duration(flight.duration)} | {flight.stops} stop(s)"]
+    price = f"{fmt_price(flight.price, cur)} | " if show_price else ""
+    lines = [f"{prefix}{price}{format_duration(flight.duration)} | {flight.stops} stop(s)"]
     for leg in flight.legs:
         airline_code = leg.airline.name.lstrip("_")
         lines.append(f"  {airline_code} {leg.flight_number}: {leg.departure_airport.name} {leg.departure_datetime.strftime('%H:%M')} -> {leg.arrival_airport.name} {leg.arrival_datetime.strftime('%H:%M')}")

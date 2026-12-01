@@ -73,8 +73,25 @@ def currency_symbol(code):
 
 
 def fmt_price(price, code):
-    """Format a price with currency symbol."""
+    """Format a price with currency symbol. Google sometimes omits a price."""
+    if price is None:
+        return "price n/a"
     return f"{currency_symbol(code)}{price:,.0f}"
+
+
+def first_priced(results):
+    """Return the first flight in search results that has a price, or None.
+
+    Accepts search_with_currency results: (flight_or_pair, token) tuples.
+    For round-trip pairs, the outbound flight is returned.
+    """
+    for item in results or []:
+        flight = item[0] if isinstance(item, tuple) else item
+        if isinstance(flight, tuple):
+            flight = flight[0]
+        if flight.price is not None:
+            return flight
+    return None
 
 
 def _raw_search(filters, exclude_basic_economy: bool = False):

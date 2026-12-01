@@ -147,7 +147,10 @@ def check_route(entry):
         # potentially with a different return flight). This matters when
         # filtering for a specific return flight number that isn't the cheapest
         # return option — outbound.price would understate the actual cost.
-        price = round(ret.price if ret is not None else outbound.price, 2)
+        raw_price = ret.price if ret is not None else outbound.price
+        if raw_price is None:
+            continue  # Google omitted the price; can't compare or alert on it
+        price = round(raw_price, 2)
         flights.append({
             "price": price,
             "airline": leg.airline.name,

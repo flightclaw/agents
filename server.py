@@ -128,9 +128,12 @@ def search_flights(
         for i, (result, token) in enumerate(search_results[:results], 1):
             if is_round_trip and isinstance(result, tuple):
                 outbound, ret = result
-                output.append(f"\nOption {i}: {fmt_price(outbound.price + ret.price, currency)} total")
-                output.append(f"  Outbound: {format_flight(outbound, currency)}")
-                output.append(f"  Return: {format_flight(ret, currency)}")
+                # ret.price is already the full round-trip total for this pair;
+                # outbound.price is the cheapest total for that outbound. Neither
+                # is a per-leg fare, so don't add them or show them per leg.
+                output.append(f"\nOption {i}: {fmt_price(ret.price, currency)} total")
+                output.append(f"  Outbound: {format_flight(outbound, currency, show_price=False)}")
+                output.append(f"  Return: {format_flight(ret, currency, show_price=False)}")
             else:
                 flight = result[0] if isinstance(result, tuple) else result
                 output.append(format_flight(flight, currency, index=i))
@@ -229,6 +232,9 @@ def search_dates(
     if not date_results:
         return f"No prices found for {origin} -> {destination} between {from_date} and {to_date}"
 
+    date_results = [r for r in date_results if r.price is not None]
+    if not date_results:
+        return f"No prices found for {origin} -> {destination} between {from_date} and {to_date}"
     date_results.sort(key=lambda r: r.price)
 
     # Use currency from first result if available
