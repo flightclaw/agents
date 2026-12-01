@@ -17,7 +17,7 @@ from fli.models import (
     SeatType,
     TripType,
 )
-from search_utils import fmt_price, search_with_currency
+from search_utils import first_priced, fmt_price, search_with_currency
 
 SEAT_MAP = {
     "ECONOMY": SeatType.ECONOMY,
@@ -130,10 +130,8 @@ def main():
         now = datetime.now(timezone.utc).isoformat()
         price_entry = {"timestamp": now, "best_price": None, "airline": None}
 
-        if results:
-            flight = results[0]
-            if isinstance(flight, tuple):
-                flight = flight[0]
+        flight = first_priced(results)
+        if flight:
             price_entry["best_price"] = round(flight.price, 2)
             if flight.legs:
                 price_entry["airline"] = flight.legs[0].airline.name

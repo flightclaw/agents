@@ -10,7 +10,7 @@ from helpers import (
     load_tracked,
     save_tracked,
 )
-from search_utils import fmt_price, search_with_currency
+from search_utils import first_priced, fmt_price, search_with_currency
 
 
 def register_tracking_tools(mcp):
@@ -84,10 +84,8 @@ def register_tracking_tools(mcp):
             now = datetime.now(timezone.utc).isoformat()
             price_entry = {"timestamp": now, "best_price": None, "airline": None}
 
-            if results:
-                flight, _token = results[0]
-                if isinstance(flight, tuple):
-                    flight = flight[0]
+            flight = first_priced(results)
+            if flight:
                 price_entry["best_price"] = round(flight.price, 2)
                 if flight.legs:
                     price_entry["airline"] = flight.legs[0].airline.name
@@ -154,13 +152,11 @@ def register_tracking_tools(mcp):
                 output.append(f"{route}: Error - {e}")
                 continue
 
-            if not results:
-                output.append(f"{route}: No results found")
+            flight = first_priced(results)
+            if not flight:
+                output.append(f"{route}: No priced results found")
                 continue
 
-            flight, _token = results[0]
-            if isinstance(flight, tuple):
-                flight = flight[0]
             price = round(flight.price, 2)
             airline = flight.legs[0].airline.name if flight.legs else None
 
